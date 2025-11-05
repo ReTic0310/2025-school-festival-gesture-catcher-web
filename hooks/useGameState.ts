@@ -22,8 +22,8 @@ const setTestState = (state: GameState) => {
 };
 
 const getTestRemainingTime = (): number => {
-  if (typeof window === 'undefined') return 120;
-  return parseInt(localStorage.getItem('test_remainingTime') || '120');
+  if (typeof window === 'undefined') return 180;
+  return parseInt(localStorage.getItem('test_remainingTime') || '180');
 };
 
 const setTestRemainingTime = (time: number) => {
@@ -38,7 +38,7 @@ export function useGameState(testMode: boolean = false) {
   const [remainingTime, setRemainingTime] = useState<number>(testMode ? getTestRemainingTime() : 0);
   const [gameInfo, setGameInfo] = useState<GameInfo | null>(
     testMode
-      ? { state: 'idle', remaining: 120, total: 120, countdown_duration: 3, game_duration: 120 }
+      ? { state: 'idle', remaining: 180, total: 180, countdown_duration: 5, game_duration: 180 }
       : null
   );
   const [recognition, setRecognition] = useState<RecognitionResult | null>(
@@ -118,9 +118,9 @@ export function useGameState(testMode: boolean = false) {
       if (currentTime <= 0) {
         if (currentState === 'countdown') {
           setTestState('running');
-          setTestRemainingTime(gameInfo?.game_duration || 120);
+          setTestRemainingTime(gameInfo?.game_duration || 180);
           setGameState('running');
-          setRemainingTime(gameInfo?.game_duration || 120);
+          setRemainingTime(gameInfo?.game_duration || 180);
         } else {
           setTestState('finished');
           setTestRemainingTime(0);

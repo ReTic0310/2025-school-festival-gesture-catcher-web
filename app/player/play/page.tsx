@@ -13,7 +13,7 @@ import { GradientBackground } from '@/components/decorations/GradientBackground'
 import { GeometricShapes } from '@/components/decorations/GeometricShapes';
 import { CircularTimer } from '@/components/player/CircularTimer';
 import { StatusBadge } from '@/components/player/StatusBadge';
-import { LiveCommentary } from '@/components/player/LiveCommentary';
+import { GestureStamp } from '@/components/player/GestureStamp';
 import type { PlayData } from '@/types/ros';
 
 export default function PlayScreen() {
@@ -58,22 +58,6 @@ export default function PlayScreen() {
     }
   }, [gameState, router]);
 
-  // Gesture label mapping
-  const getGestureLabel = (gesture: string) => {
-    const labels: Record<string, string> = {
-      forward: 'FORWARD',
-      backward: 'BACKWARD',
-      left: 'LEFT',
-      right: 'RIGHT',
-      up: 'UP',
-      down: 'DOWN',
-      grab: 'GRAB',
-      release: 'RELEASE',
-      none: 'STANDBY',
-    };
-    return labels[gesture] || gesture.toUpperCase();
-  };
-
   const getTotalTime = () => {
     if (gameState === 'countdown') {
       return gameInfo?.countdown_duration || 3;
@@ -94,7 +78,7 @@ export default function PlayScreen() {
       <div className="min-h-screen flex flex-col px-8 pb-8">
         {/* Header */}
         <header className="pt-6 mb-6">
-          <div className="flex items-start justify-between gap-4">
+          <div className="relative flex items-start justify-between gap-4">
             {/* Left: Connection + Test Mode + Status */}
             <div className="flex flex-col gap-2">
               {testMode && (
@@ -117,13 +101,17 @@ export default function PlayScreen() {
               <StatusBadge state={gameState} />
             </div>
 
-            {/* Center: Live Commentary */}
-            <div className="flex-1 flex justify-center">
-              <LiveCommentary
-                recognition={recognition}
-                gameState={gameState}
-                remainingTime={remainingTime}
-              />
+            {/* Center: Timer during gesture display (Absolute positioned) */}
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 z-50">
+              {recognition &&
+               recognition.gesture !== 'none' &&
+               (gameState === 'running' || gameState === 'paused') && (
+                <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl px-8 py-4 border-4 border-white/70">
+                  <p className="text-5xl font-black text-gray-800">
+                    {formatTime(remainingTime)}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Right: Logo */}
@@ -152,37 +140,22 @@ export default function PlayScreen() {
                   <div className="text-4xl font-bold text-gray-700 text-center mb-4">
                     ゲーム開始まで...
                   </div>
-                  <div className="text-8xl font-black text-gray-800">
+                  <div className="text-9xl font-black text-gray-800">
                     {formatTime(remainingTime)}
                   </div>
                 </>
               ) : (
-                /* Gameplay Content */
-                <>
-                  {/* Gesture Label */}
-                  {recognition && (gameState === 'running' || gameState === 'paused') && (
-                    <div className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border-4 border-white/50 px-10 py-6">
-                      <p className="text-5xl font-black text-gray-800 tracking-wider">
-                        {getGestureLabel(recognition.gesture)}
-                      </p>
-                    </div>
-                  )}
-
-                  {!recognition && gameState === 'running' && (
-                    <div className="text-3xl font-medium text-gray-600">
-                      待機中...
-                    </div>
-                  )}
-
-                  {/* Time Display */}
-                  <div className="text-8xl font-black text-gray-800 mt-6">
-                    {formatTime(remainingTime)}
-                  </div>
-                </>
+                /* Gameplay Content - Just Timer */
+                <div className="text-9xl font-black text-gray-800">
+                  {formatTime(remainingTime)}
+                </div>
               )}
             </div>
           </CircularTimer>
         </main>
+
+        {/* Gesture Stamp Overlay */}
+        <GestureStamp recognition={recognition} gameState={gameState} />
       </div>
     </GradientBackground>
   );
